@@ -1,6 +1,8 @@
-# Welcome to your Lovable project
+## Project title
 
-## Project info
+SkillHive  - A Hyper-Personalized and Adaptive Learning Experience 
+
+## Problem Statement 
 
 **URL**: https://lovable.dev/projects/a9f58a3c-5f7d-4176-8cdb-d1b13d6ce868
 
