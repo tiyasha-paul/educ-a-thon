@@ -35,7 +35,7 @@ export async function searchYouTubeVideos(
 ): Promise<YouTubeVideo[]> {
   try {
     // Clean subject name and add educational keywords
-    const searchQuery = `${subjectName} lecture tutorial engineering`;
+    const searchQuery = `${subjectName} lecture tutorial engineering competitive exam`;
     
     const url = new URL(YOUTUBE_API_URL);
     url.searchParams.append('part', 'snippet');
@@ -50,6 +50,8 @@ export async function searchYouTubeVideos(
     const response = await fetch(url.toString());
     
     if (!response.ok) {
+      const errorText = await response.text();
+      console.error('YouTube API error:', response.status, errorText);
       throw new Error(`YouTube API error: ${response.status}`);
     }
 
@@ -57,6 +59,47 @@ export async function searchYouTubeVideos(
     return data.items || [];
   } catch (error) {
     console.error('Error fetching YouTube videos:', error);
+    return [];
+  }
+}
+
+/**
+ * Search YouTube videos for specific topics (for weak areas)
+ */
+export async function searchVideosForTopic(
+  topic: string,
+  subject?: string,
+  maxResults: number = 5
+): Promise<YouTubeVideo[]> {
+  try {
+    // Build search query with topic and subject
+    let searchQuery = topic;
+    if (subject) {
+      searchQuery = `${subject} ${topic}`;
+    }
+    searchQuery += ' tutorial explanation competitive exam preparation';
+    
+    const url = new URL(YOUTUBE_API_URL);
+    url.searchParams.append('part', 'snippet');
+    url.searchParams.append('q', searchQuery);
+    url.searchParams.append('type', 'video');
+    url.searchParams.append('maxResults', maxResults.toString());
+    url.searchParams.append('key', YOUTUBE_API_KEY);
+    url.searchParams.append('order', 'relevance');
+    url.searchParams.append('videoDuration', 'medium');
+    url.searchParams.append('safeSearch', 'strict');
+
+    const response = await fetch(url.toString());
+    
+    if (!response.ok) {
+      console.error('YouTube API error:', response.status);
+      return [];
+    }
+
+    const data: YouTubeSearchResponse = await response.json();
+    return data.items || [];
+  } catch (error) {
+    console.error('Error fetching YouTube videos for topic:', error);
     return [];
   }
 }
